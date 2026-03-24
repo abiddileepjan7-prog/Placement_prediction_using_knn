@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Placement Prediction</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Background glow blobs */
+        body::before, body::after {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+
+        body::before {
+            top: -50px;
+            left: -50px;
+        }
+
+        body::after {
+            bottom: -50px;
+            right: -50px;
+        }
+
+        .container {
+            backdrop-filter: blur(25px);
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 30px;
+            width: 520px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            color: white;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        .form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* Liquid glass inputs */
+        input {
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            outline: none;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            transition: 0.3s;
+        }
+
+        input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        input:focus {
+            background: rgba(255,255,255,0.25);
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+            transform: scale(1.03);
+        }
+
+        /* BIG Attractive Button */
+        button {
+            grid-column: span 2;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(135deg, #ff6a00, #ee0979);
+            color: white;
+            transition: 0.3s;
+            box-shadow: 0 5px 20px rgba(255, 0, 100, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 10px 30px rgba(255, 0, 100, 0.6);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #result {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🚀 Placement Prediction</h1>
+
+    <div class="form">
+        <input id="cgpa" placeholder="CGPA /10">
+        <input id="backlogs" placeholder="Backlogs">
+        <input id="coding_skills" placeholder="Coding Skills /10">
+        <input id="dsa_score" placeholder="DSA Score /10">
+        <input id="aptitude_score" placeholder="Aptitude Score /10">
+        <input id="communication_skills" placeholder="Communication /10">
+        <input id="ml_knowledge" placeholder="ML Knowledge /10">
+        <input id="system_design" placeholder="System Design /10">
+        <input id="internships" placeholder="Internships">
+        <input id="projects_count" placeholder="Projects">
+        <input id="certifications" placeholder="Certifications">
+        <input id="hackathons" placeholder="Hackathons">
+        <input id="open_source_contributions" placeholder="Open Source">
+        <input id="extracurriculars" placeholder="Extracurriculars">
+
+        <button onclick="predict()">Predict Now ⚡</button>
+    </div>
+
+    <p id="result"></p>
+</div>
+
+<script>
+const inputs = document.querySelectorAll("input");
+
+// Enter + Arrow navigation
+inputs.forEach((input, index) => {
+    input.addEventListener("keydown", function(e) {
+
+        if (e.key === "Enter" || e.key === "ArrowDown") {
+            e.preventDefault();
+            if (index + 1 < inputs.length) {
+                inputs[index + 1].focus();
+            }
+        }
+
+        if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (index - 1 >= 0) {
+                inputs[index - 1].focus();
+            }
+        }
+    });
+});
+
+function predict() {
+
+    let data = [
+        parseFloat(cgpa.value),
+        parseFloat(backlogs.value),
+        parseFloat(coding_skills.value),
+        parseFloat(dsa_score.value),
+        parseFloat(aptitude_score.value),
+        parseFloat(communication_skills.value),
+        parseFloat(ml_knowledge.value),
+        parseFloat(system_design.value),
+        parseFloat(internships.value),
+        parseFloat(projects_count.value),
+        parseFloat(certifications.value),
+        parseFloat(hackathons.value),
+        parseFloat(open_source_contributions.value),
+        parseFloat(extracurriculars.value)
+    ];
+
+    if (data.some(isNaN)) {
+        alert("Fill all fields correctly");
+        return;
+    }
+
+    fetch("/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ features: data })
+    })
+    .then(res => res.json())
+    .then(data => {
+        let result = document.getElementById("result");
+
+        if (data.error) {
+            result.innerText = "❌ Error: " + data.error;
+            result.style.color = "red";
+        } else {
+            result.innerText = data.prediction;
+            result.style.color = data.prediction.includes("Eligible") ? "#00ffcc" : "#ff4d4d";
+        }
+    })
+    .catch(() => {
+        document.getElementById("result").innerText = "Server error!";
+    });
+}
+</script>
+
+</body>
+</html>
